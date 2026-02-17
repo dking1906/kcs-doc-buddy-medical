@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>DocBuddy Pro • Medical Debt Defense</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    :root {
+      --bg: #0b0f14;
+      --panel: #111826;
+      --accent: #7aa2ff;
+      --text: #e6edf3;
+      --muted: #aab6c2;
+      --success: #3fb950;
+      --warning: #e5c07b;
+      --danger: #f7768e;
+      --border: #233044;
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 0;
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 16px 100px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #7aa2ff, #bb9af7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 1.6rem;
+      color: white;
+      margin-bottom: 16px;
+    }
+    h3 {
+      font-size: 1.3rem;
+      color: var(--accent);
+      margin: 20px 0 10px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(63,185,80,0.1);
+      color: var(--success);
+      padding: 6px 16px;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      border: 1px solid var(--success);
+    }
+    .city-pill {
+      display: inline-block;
+      background: rgba(122,162,255,0.1);
+      border: 1px solid var(--accent);
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 1rem;
+      margin: 4px;
+      cursor: pointer;
+    }
+    .city-pill.active {
+      background: var(--accent);
+      color: #0b0f14;
+      font-weight: 700;
+    }
+    .stage-nav {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 8px 0 16px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .stage-pill {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 40px;
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+    .stage-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0f14;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .urgent-banner {
+      background: rgba(247,118,142,0.15);
+      border-left: 6px solid var(--danger);
+      padding: 16px;
+      border-radius: 20px;
+      margin: 16px 0;
+      font-weight: 600;
+    }
+    button {
+      background: var(--accent);
+      color: #0b0f14;
+      border: none;
+      padding: 18px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      margin: 8px 0;
+      transition: all 0.2s;
+    }
+    button.secondary {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    button.warning {
+      background: var(--warning);
+      color: #0b0f14;
+    }
+    button.danger {
+      background: var(--danger);
+      color: #0b0f14;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .tool-card {
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .tool-card h4 {
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .calendar-day {
+      background: #0a0e14;
+      padding: 12px 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .calendar-day.available {
+      background: rgba(63,185,80,0.2);
+      border-color: var(--success);
+      cursor: pointer;
+    }
+    .time-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .time-slot {
+      background: #0a0e14;
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .appointment-card {
+      background: #0a0e14;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    .resource-list {
+      list-style: none;
+    }
+    .resource-list li {
+      padding: 16px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .footer-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px calc(12px + var(--safe-bottom));
+      display: flex;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .footer-nav button {
+      flex: 1;
+      margin: 0;
+      padding: 14px 0;
+      font-size: 1rem;
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 16px 28px;
+      border-radius: 60px;
+      z-index: 9999;
+      display: none;
+    }
+    .hidden { display: none; }
+    .premium-tag {
+      background: var(--warning);
+      color: #0b0f14;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="app-container">
+
+  <!-- HEADER -->
+  <div style="text-align: center; margin-bottom: 16px;">
+    <h1>🏥 DOCBUDDY PRO</h1>
+    <h2 style="font-size: 1.4rem; color: var(--accent); margin-top: -8px;">MEDICAL DEBT DEFENSE</h2>
+    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+      <span class="badge">⚡ COLLECTION DEFENSE</span>
+      <span class="badge">📍 PHILADELPHIA + PEER CITIES</span>
+    </div>
+  </div>
+
+  <!-- URGENT BANNER -->
+  <div class="urgent-banner">
+    <strong>⏰ If you have a medical bill in collections, you have 30 days to dispute before it hits your credit.</strong>
+    <button class="danger" style="margin-top: 12px;" onclick="showToast('Loading emergency medical debt protocol...')">🚨 START EMERGENCY PROTOCOL</button>
+  </div>
+
+  <!-- MEDICAL DEBT LIFECYCLE NAVIGATION -->
+  <div class="stage-nav" id="stageNav">
+    <div class="stage-pill stage-1 active" onclick="setStage(1)">1️⃣ Bill Received</div>
+    <div class="stage-pill stage-2" onclick="setStage(2)">2️⃣ Negotiate</div>
+    <div class="stage-pill stage-3" onclick="setStage(3)">3️⃣ Collections</div>
+    <div class="stage-pill stage-4" onclick="setStage(4)">4️⃣ Dispute</div>
+    <div class="stage-pill stage-5" onclick="setStage(5)">5️⃣ Credit Damage</div>
+    <div class="stage-pill stage-6" onclick="setStage(6)">6️⃣ Settlement</div>
+  </div>
+
+  <!-- STAGE CONTENT -->
+  <div class="card" id="stageContent">
+    <h2 id="stageTitle">1️⃣ BILL RECEIVED</h2>
+    <p id="stageDescription">You just got a medical bill. Don't panic — you have options.</p>
+    
+    <div class="tool-grid" id="stageTools">
+      <div class="tool-card">
+        <h4>📋 Bill Review Checklist</h4>
+        <p>Check for errors and overcharges</p>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('checklist')">Open</button>
+      </div>
+      <div class="tool-card">
+        <h4>📝 Financial Assistance Letter</h4>
+        <p>Apply for charity care</p>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('charity')">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK TOOLS -->
+  <div class="card">
+    <h2>⚡ QUICK TOOLS</h2>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h4>📝 Dispute Letter</h4>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('dispute')">Generate</button>
+      </div>
+      <div class="tool-card">
+        <h4>💰 Charity Care Guide</h4>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('charity')">View</button>
+      </div>
+      <div class="tool-card">
+        <h4>📞 Debt Validation Letter</h4>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('validation')">Generate</button>
+      </div>
+      <div class="tool-card">
+        <h4>🏥 Hospital Assistance</h4>
+        <button class="secondary" style="padding: 10px;" onclick="openTool('hospital')">Find</button>
+      </div>
+      <div class="tool-card" style="background: rgba(229,192,123,0.1);">
+        <h4>⭐ Credit Repair <span class="premium-tag">PREMIUM</span></h4>
+        <button style="padding: 10px; background: var(--warning);" onclick="window.open('https://dushawnking4.gumroad.com/l/qodPCKnVhmbme2ppfthT0g==', '_blank')">$47</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR + BOOKING -->
+  <div class="card">
+    <h2>📅 SCHEDULE COACHING</h2>
+    <p>Book time with a medical debt navigator.</p>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <button class="secondary" style="width: auto; padding: 8px 16px;" onclick="prevMonth()">←</button>
+      <span style="font-size: 1.3rem; font-weight: 600;" id="monthYear">February 2026</span>
+      <button class="secondary" style="width: auto; padding: 8px 16px;" onclick="nextMonth()">→</button>
+    </div>
+    
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div id="selectedDate" style="margin: 16px 0;">Select a date</div>
+    <div class="time-slots" id="timeSlots"></div>
+    <button id="bookButton" onclick="bookAppointment()" disabled>📅 Book Appointment</button>
+  </div>
+
+  <!-- LIVE CHAT -->
+  <div class="card">
+    <h2>💬 LIVE COACHING</h2>
+    <div style="background: #0a0e14; border-radius: 24px; padding: 20px; height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;" id="chatContainer">
+      <div style="background: var(--panel); padding: 12px 16px; border-radius: 20px; max-width: 80%; align-self: flex-start;">
+        👋 I'm your medical debt navigator. Did you receive a bill or collection notice?
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+      <input type="text" id="chatInput" placeholder="Type your question..." style="flex: 1; padding: 16px; border-radius: 40px; border: 2px solid var(--border); background: #0a0e14; color: white;" onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="secondary" style="width: auto; padding: 16px 24px;" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <!-- LOCAL RESOURCES -->
+  <div class="card" id="resourcesCard">
+    <h2>📞 PHILADELPHIA RESOURCES</h2>
+    <ul class="resource-list">
+      <li><strong>⚖️ Community Legal Services</strong><br>215-981-3700 · Medical debt help</li>
+      <li><strong>🏥 PA Health Law Project</strong><br>800-274-3258 · Charity care appeals</li>
+      <li><strong>💰 Hospital Financial Assistance</strong><br>Check hospital website for charity care applications</li>
+      <li><strong>📋 Medicaid Enrollment</strong><br>compass.state.pa.us · Apply for coverage</li>
+    </ul>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;">
+      <span class="city-pill active" onclick="switchCity('philadelphia')">📍 Philadelphia</span>
+      <span class="city-pill" onclick="switchCity('baltimore')">📍 Baltimore</span>
+      <span class="city-pill" onclick="switchCity('detroit')">📍 Detroit</span>
+      <span class="city-pill" onclick="switchCity('cleveland')">📍 Cleveland</span>
+    </div>
+  </div>
+
+  <!-- PREMIUM UPSELL -->
+  <div class="card" style="background: linear-gradient(145deg, #1a2330, #111826);">
+    <h2>🔓 UNLOCK ALL ACCESS</h2>
+    <p>Premium gives you:</p>
+    <ul style="margin-left: 20px; margin-bottom: 16px;">
+      <li>✅ Full credit repair toolkit</li>
+      <li>✅ Priority coach booking</li>
+      <li>✅ Settlement negotiation guides</li>
+      <li>✅ Unlimited priority chat</li>
+    </ul>
+    <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent); text-align: center;">$47</div>
+    <button onclick="window.open('https://dushawnking4.gumroad.com/l/qodPCKnVhmbme2ppfthT0g==', '_blank')">🚀 PURCHASE ON GUMROAD</button>
+  </div>
+
+</div>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <button class="secondary" onclick="showToast('Emergency: 211 or legal aid')">🆘 Emergency</button>
+  <button onclick="window.open('https://dushawnking4.gumroad.com/l/qodPCKnVhmbme2ppfthT0g==', '_blank')" style="background: var(--warning);">💰 Premium</button>
+  <button onclick="document.querySelector('.calendar-grid').scrollIntoView({behavior:'smooth'})">📅 Book</button>
+</div>
+
+<script>
+  // -------------------- STATE --------------------
+  let currentStage = 1;
+  let currentCity = 'philadelphia';
+  let currentDate = new Date(2026, 1, 15);
+  let selectedDate = null;
+  let selectedTime = null;
+  let appointments = [];
+
+  const stageData = {
+    1: {
+      title: "1️⃣ BILL RECEIVED",
+      desc: "You just got a medical bill. Don't panic — you have options.",
+      urgent: "Check for errors and charity care eligibility first.",
+      tools: [
+        { name: "📋 Bill Review Checklist", action: "checklist" },
+        { name: "📝 Financial Assistance Letter", action: "charity" },
+        { name: "🏥 Hospital Contact Finder", action: "hospital" }
+      ]
+    },
+    2: {
+      title: "2️⃣ NEGOTIATE WITH HOSPITAL",
+      desc: "Talk to the hospital before it goes to collections.",
+      urgent: "Hospitals often reduce bills for uninsured patients.",
+      tools: [
+        { name: "🗣️ Negotiation Script", action: "script" },
+        { name: "📝 Payment Plan Letter", action: "paymentplan" },
+        { name: "💰 Charity Care Guide", action: "charityguide" }
+      ]
+    },
+    3: {
+      title: "3️⃣ IN COLLECTIONS",
+      desc: "Your bill has been sent to a collection agency.",
+      urgent: "You have 30 days to dispute under FDCPA.",
+      tools: [
+        { name: "📝 Debt Validation Letter", action: "validation" },
+        { name: "⚖️ FDCPA Rights", action: "fdcpa" },
+        { name: "📞 Collector Script", action: "collectorscript" }
+      ]
+    },
+    4: {
+      title: "4️⃣ DISPUTE PROCESS",
+      desc: "Challenge the debt if it's inaccurate or unverified.",
+      urgent: "Collections must validate within 30 days.",
+      tools: [
+        { name: "📝 Dispute Letter", action: "dispute" },
+        { name: "📋 Validation Request", action: "validation" },
+        { name: "⏱️ Timeline Tracker", action: "timeline" }
+      ]
+    },
+    5: {
+      title: "5️⃣ CREDIT DAMAGE",
+      desc: "Medical debt on your credit report.",
+      urgent: "New credit rules may remove paid medical debt.",
+      tools: [
+        { name: "📝 Credit Dispute Letter", action: "creditdispute" },
+        { name: "📋 Credit Report Guide", action: "creditguide" },
+        { name: "💰 Settlement Letter", action: "settlement" }
+      ]
+    },
+    6: {
+      title: "6️⃣ SETTLEMENT",
+      desc: "Negotiate to pay less than you owe.",
+      urgent: "Get it in writing before you pay.",
+      tools: [
+        { name: "📝 Settlement Letter", action: "settlementletter" },
+        { name: "🗣️ Settlement Script", action: "settlementscript" },
+        { name: "📋 Pay-for-Delete Guide", action: "paydelete" }
+      ]
+    }
+  };
+
+  const cityResources = {
+    philadelphia: {
+      name: "Philadelphia",
+      resources: [
+        { name: "Community Legal Services", phone: "215-981-3700", desc: "Medical debt help" },
+        { name: "PA Health Law Project", phone: "800-274-3258", desc: "Charity care appeals" },
+        { name: "Hospital Financial Assistance", phone: "Check hospital website", desc: "Charity care apps" },
+        { name: "Medicaid Enrollment", phone: "compass.state.pa.us", desc: "Apply for coverage" }
+      ]
+    },
+    baltimore: {
+      name: "Baltimore",
+      resources: [
+        { name: "Maryland Legal Aid", phone: "410-951-7777", desc: "Medical debt help" },
+        { name: "Maryland Health Benefit Exchange", phone: "855-642-8572", desc: "Medicaid enrollment" },
+        { name: "Hospital Charity Care", phone: "Check hospital website", desc: "Financial assistance" },
+        { name: "Pro Bono Resource Center", phone: "410-837-9379", desc: "Legal help" }
+      ]
+    },
+    detroit: {
+      name: "Detroit",
+      resources: [
+        { name: "Lakeshore Legal Aid", phone: "888-783-8190", desc: "Medical debt help" },
+        { name: "Michigan Medicaid", phone: "800-642-3195", desc: "Apply for coverage" },
+        { name: "Hospital Financial Assistance", phone: "Check hospital website", desc: "Charity care" },
+        { name: "United Way 2-1-1", phone: "211", desc: "Resource referral" }
+      ]
+    },
+    cleveland: {
+      name: "Cleveland",
+      resources: [
+        { name: "Legal Aid Society of Cleveland", phone: "216-687-1900", desc: "Medical debt help" },
+        { name: "Ohio Medicaid", phone: "800-324-8680", desc: "Apply for coverage" },
+        { name: "Hospital Charity Care", phone: "Check hospital website", desc: "Financial assistance" },
+        { name: "United Way 2-1-1", phone: "211", desc: "Resource referral" }
+      ]
+    }
+  };
+
+  const availableSlots = {
+    '2026-02-16': ['9:00 AM', '11:00 AM', '2:00 PM'],
+    '2026-02-17': ['10:00 AM', '1:00 PM', '3:00 PM'],
+    '2026-02-18': ['9:30 AM', '12:00 PM', '4:00 PM'],
+    '2026-02-19': ['11:30 AM', '2:30 PM'],
+    '2026-02-20': ['10:30 AM', '3:30 PM'],
+    '2026-02-23': ['9:00 AM', '1:00 PM', '4:30 PM'],
+    '2026-02-24': ['11:00 AM', '2:00 PM'],
+    '2026-02-25': ['10:00 AM', '3:00 PM'],
+  };
+
+  // -------------------- UI FUNCTIONS --------------------
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 3000);
+  }
+
+  function setStage(stage) {
+    currentStage = stage;
+    
+    document.querySelectorAll('.stage-pill').forEach((pill, i) => {
+      if (i+1 === stage) pill.classList.add('active');
+      else pill.classList.remove('active');
+    });
+    
+    const data = stageData[stage];
+    document.getElementById('stageTitle').innerText = data.title;
+    document.getElementById('stageDescription').innerText = data.desc;
+    
+    let toolsHtml = '';
+    data.tools.forEach(tool => {
+      toolsHtml += `
+        <div class="tool-card">
+          <h4>${tool.name}</h4>
+          <button class="secondary" style="padding: 10px;" onclick="openTool('${tool.action}')">Open</button>
+        </div>
+      `;
+    });
+    document.getElementById('stageTools').innerHTML = toolsHtml;
+    
+    showToast(`Stage ${stage} loaded`);
+  }
+
+  function openTool(action) {
+    const actions = {
+      checklist: () => { showToast("Check for: wrong dates, duplicate charges, services not received, incorrect insurance billing"); },
+      charity: () => { 
+        const name = prompt("Your full name:") || "Your Name";
+        console.log(`CHARITY CARE APPLICATION for ${name}\n\nI am requesting financial assistance for my medical bill. My household income is [amount]. Please send a charity care application.`);
+        showToast("Charity care letter generated (see console)");
+      },
+      hospital: () => { showToast("Search for [hospital name] + 'financial assistance' or 'charity care'"); },
+      script: () => { alert("🗣️ 'I received a bill I can't afford. Do you have charity care or financial assistance programs?'"); },
+      paymentplan: () => { showToast("Payment plan letter template generated — offer what you can afford."); },
+      charityguide: () => { showToast("Non-profit hospitals must offer charity care. You may qualify if income < 200-300% of poverty level."); },
+      validation: () => { showToast("Debt validation letter generated — mail certified mail within 30 days."); },
+      fdcpa: () => { showToast("FDCPA gives you the right to dispute and stop harassment."); },
+      collectorscript: () => { alert("📞 'I am disputing this debt. Please send validation in writing.'"); },
+      dispute: () => { showToast("Dispute letter generated — include your ID and explain why the debt is wrong."); },
+      timeline: () => { showToast("Collectors have 30 days to validate after receiving your dispute."); },
+      creditdispute: () => { showToast("Credit dispute letter generated — send to Equifax, Experian, TransUnion."); },
+      creditguide: () => { showToast("Get free reports at annualcreditreport.com"); },
+      settlement: () => { showToast("Settlement letter generated — offer 30-50% of balance."); },
+      settlementletter: () => { showToast("Settlement letter generated — get agreement in writing before paying."); },
+      settlementscript: () => { alert("🗣️ 'I can offer [amount] to settle this debt in full if you agree to remove it from my credit report.'"); },
+      paydelete: () => { showToast("Pay-for-delete letter generated — ask collector to remove trade line after payment."); }
+    };
+    
+    if (actions[action]) actions[action]();
+    else showToast(`Opening ${action}...`);
+  }
+
+  // -------------------- CALENDAR --------------------
+  function renderCalendar() {
+    const monthYear = document.getElementById('monthYear');
+    const grid = document.getElementById('calendarGrid');
+    
+    const month = currentDate.toLocaleString('default', { month: 'long' });
+    const year = currentDate.getFullYear();
+    monthYear.innerText = `${month} ${year}`;
+    
+    const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+    const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+    
+    let html = '';
+    ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(d => { html += `<div style="color: var(--muted);">${d}</div>`; });
+    
+    for (let i = 0; i < firstDay; i++) html += '<div></div>';
+    
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isAvailable = availableSlots[dateStr];
+      
+      let classes = 'calendar-day';
+      if (isAvailable) classes += ' available';
+      
+      html += `<div class="${classes}" onclick="selectDate('${dateStr}')">${d}</div>`;
+    }
+    
+    grid.innerHTML = html;
+  }
+
+  window.selectDate = function(dateStr) {
+    selectedDate = dateStr;
+    document.getElementById('selectedDate').innerText = `Selected: ${dateStr}`;
+    
+    const slots = availableSlots[dateStr] || [];
+    const slotsHtml = slots.map(time => 
+      `<div class="time-slot" onclick="selectTime('${time}')">${time}</div>`
+    ).join('');
+    
+    document.getElementById('timeSlots').innerHTML = slotsHtml || '<div>No slots available</div>';
+    document.getElementById('bookButton').disabled = true;
+    selectedTime = null;
+  };
+
+  window.selectTime = function(time) {
+    selectedTime = time;
+    document.getElementById('bookButton').disabled = false;
+    showToast(`Selected ${time}`);
+  };
+
+  window.bookAppointment = function() {
+    if (!selectedDate || !selectedTime) return;
+    
+    appointments.push({
+      date: selectedDate,
+      time: selectedTime,
+      stage: currentStage,
+      city: currentCity
+    });
+    
+    showToast(`✅ Booked for ${selectedDate} at ${selectedTime}`);
+    document.getElementById('bookButton').disabled = true;
+  };
+
+  window.prevMonth = function() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+  };
+
+  window.nextMonth = function() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+  };
+
+  // -------------------- CITY SWITCHING --------------------
+  window.switchCity = function(city) {
+    currentCity = city;
+    document.querySelectorAll('.city-pill').forEach(pill => {
+      pill.classList.remove('active');
+      if (pill.innerText.toLowerCase().includes(city)) {
+        pill.classList.add('active');
+      }
+    });
+    
+    const res = cityResources[city];
+    let html = `<h2>📞 ${res.name.toUpperCase()} RESOURCES</h2><ul class="resource-list">`;
+    res.resources.forEach(r => {
+      html += `<li><strong>${r.name}</strong><br>${r.phone} · ${r.desc}</li>`;
+    });
+    html += '</ul>';
+    document.getElementById('resourcesCard').innerHTML = html;
+    
+    showToast(`Switched to ${res.name}`);
+  };
+
+  // -------------------- CHAT --------------------
+  window.sendMessage = function() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    
+    const chat = document.getElementById('chatContainer');
+    
+    const userDiv = document.createElement('div');
+    userDiv.style.background = 'var(--accent)';
+    userDiv.style.color = '#0b0f14';
+    userDiv.style.padding = '12px 16px';
+    userDiv.style.borderRadius = '20px';
+    userDiv.style.maxWidth = '80%';
+    userDiv.style.alignSelf = 'flex-end';
+    userDiv.innerText = msg;
+    chat.appendChild(userDiv);
+    
+    setTimeout(() => {
+      const navDiv = document.createElement('div');
+      navDiv.style.background = 'var(--panel)';
+      navDiv.style.padding = '12px 16px';
+      navDiv.style.borderRadius = '20px';
+      navDiv.style.maxWidth = '80%';
+      navDiv.style.alignSelf = 'flex-start';
+      navDiv.innerText = "Thanks. A medical debt navigator will respond soon.";
+      chat.appendChild(navDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }, 1000);
+    
+    input.value = '';
+    chat.scrollTop = chat.scrollHeight;
+  };
+
+  // -------------------- INIT --------------------
+  renderCalendar();
+  setStage(1);
+  window.showToast = showToast;
+  window.openTool = openTool;
+</script>
+
+</body>
+</html>
